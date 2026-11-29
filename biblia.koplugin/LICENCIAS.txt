@@ -1,0 +1,39 @@
+Biblias en español incluidas
+
+Reina-Valera 1909 (RV1909)
+Reina y Valera. Dominio público.
+Fuente VPL: https://ebible.org/bible/details.php?id=spaRV1909
+https://ebible.org/spaRV1909/copyright.htm
+
+Biblica® Open Nueva Biblia Viva™ (ONBV)
+Copyright © 2006, 2008 by Biblica, Inc.
+“Biblica” es una marca registrada en la oficina de Patentes y Marcas de los Estados Unidos por Biblica, Inc. Usado con permiso.
+“Biblica” is a trademark registered in the United States Patent and Trademark Office by Biblica, Inc. Used with permission.
+La obra original está disponible en https://www.biblica.com y https://open.bible.
+Fuente VPL y USFX: https://ebible.org/bible/details.php?id=spaonbv
+Licencia CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+
+Versión Biblia Libre (VBL)
+© 2025 Jonathan Gallagher.
+Traducción: Jonathan Gallagher y Shelly Barrios de Avila.
+Colaboración: Gustavo Sanabria y Rebekah Põldaas.
+Fuente VPL: https://ebible.org/bible/details.php?id=spavbl
+https://ebible.org/spavbl/copyright.htm
+Licencia CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+
+Palabra de Dios para ti (PDDPT)
+© 2020 Asociación Bíblica Latinoamericana.
+Traducción: Asociación Bíblica Latinoamericana.
+Colaboración: Latinamerican Textual Bible Foundation, Inc.
+Fuente VPL y USFX: https://ebible.org/bible/details.php?id=spapddpt
+Licencia CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+Biblia en Español Sencillo 2026 (BES)
+Traducción y edición: Irma Flores, AudioBiblia.org.
+Dominio público.
+Fuente VPL y USFX: https://ebible.org/bible/details.php?id=spabes
+https://ebible.org/spabes/copyright.htm
+
+Se usan los textos de los archivos VPL, sin editar el texto de los versículos.
+Se conserva la numeración agrupada de las ediciones en las que aparece.
+El formato y la navegación de esta edición se ofrecen bajo CC BY-SA 4.0.

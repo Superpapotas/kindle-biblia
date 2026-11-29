@@ -1,0 +1,2 @@
+# A verse with no text still has a final tab for its empty field.
+*.tsv text eol=lf whitespace=-blank-at-eol
