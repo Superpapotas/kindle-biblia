@@ -37,3 +37,10 @@ https://ebible.org/spabes/copyright.htm
 Se usan los textos de los archivos VPL, sin editar el texto de los versículos.
 Se conserva la numeración agrupada de las ediciones en las que aparece.
 El formato y la navegación de esta edición se ofrecen bajo CC BY-SA 4.0.
+
+Búsqueda (data/busqueda)
+Modelo de búsqueda P1-v4 entrenado sobre pasajes de la BES y pares de paráfrasis de las ediciones anteriores. Se ofrece bajo CC BY-SA 4.0.
+El índice de palabras se genera con los textos BES y RV1909.
+Referencias cruzadas de OpenBible.info (https://www.openbible.info/labs/cross-references/), basadas en el Treasury of Scripture Knowledge.
+Licencia CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Cambios: se agruparon por pasajes de cuatro versículos y se conservan hasta cinco por pasaje.

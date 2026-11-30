@@ -2,10 +2,12 @@ local Blitbuffer = require("ffi/blitbuffer")
 local Device = require("device")
 local Font = require("ui/font")
 local Geom = require("ui/geometry")
+local GestureRange = require("ui/gesturerange")
 local UIManager = require("ui/uimanager")
 local Button = require("ui/widget/button")
 local ButtonDialog = require("ui/widget/buttondialog")
 local InfoMessage = require("ui/widget/infomessage")
+local InputDialog = require("ui/widget/inputdialog")
 local Menu = require("ui/widget/menu")
 local Frame = require("ui/widget/container/framecontainer")
 local Horizontal = require("ui/widget/horizontalgroup")
@@ -15,7 +17,9 @@ local ScrollText = require("ui/widget/scrolltextwidget")
 local Text = require("ui/widget/textboxwidget")
 local Vertical = require("ui/widget/verticalgroup")
 local Widget = require("ui/widget/widget")
+local lfs = require("libs/libkoreader-lfs")
 local Corpus = require("biblia_corpus")
+local Search = require("biblia_search")
 local Sleep = require("biblia_sleep")
 
 local Screen = Device.screen
@@ -34,6 +38,18 @@ end
 local function textValue(value)
     if not value or value == "" or value == "]]" then return "Sin texto en esta traducción." end
     return value
+end
+
+-- A block of widgets that runs callback on tap.
+local Tappable = InputContainer:extend{}
+
+function Tappable:init()
+    self.ges_events = { Tap = { GestureRange:new{ ges = "tap", range = function() return self.dimen end } } }
+end
+
+function Tappable:onTap()
+    self.callback()
+    return true
 end
 
 local function samePlace(a, b)
@@ -58,6 +74,8 @@ function App:init()
         self.return_to = origin
     end
     self.marks = G_reader_settings:readSetting("biblia_marks") or {}
+    self.search_path = self.corpus.path .. "/busqueda"
+    self.can_search = lfs.attributes(self.search_path .. "/modelo.bin", "mode") == "file"
     self.mode = "read"
     self:resetPageHistory()
     self.key_events.AppBack = { { "Back" }, { "Esc" } }
@@ -248,7 +266,8 @@ end
 function App:readHeader(missing)
     local s = self.state
     local version_w, settings_w, chapter_w, exit_w = px(100), px(48), px(67), px(64)
-    local book_room = self.w - version_w - settings_w - chapter_w - exit_w
+    local search_w = self.can_search and settings_w or 0
+    local book_room = self.w - version_w - settings_w - chapter_w - exit_w - search_w
     local book = self:button(self.corpus:getBook(s.code).name .. "  ▾", nil,
         function() self:openBooks() end, { borderless = true, size = 23, face = SERIF, max_width = book_room, padding = 0 })
     local header = Vertical:new{ align = "left",
@@ -259,6 +278,14 @@ function App:readHeader(missing)
             spacer(0, math.max(0, book_room - book:getSize().w)),
             self:button(s.version .. "  ▾", version_w,
                 function() self:go("versions") end, { borderless = true, size = 16 }),
+            self.can_search and Button:new{
+                icon = "appbar.search", width = search_w, height = px(43), bordersize = 0,
+                icon_width = px(26), icon_height = px(26),
+                callback = function()
+                    if self.search_results then return self:go("search") end
+                    self:askSearch()
+                end,
+            } or spacer(),
             self:button("Aa", settings_w,
                 function() self:go("settings") end, { borderless = true, size = 18 }),
             self:exitButton(exit_w)
@@ -568,6 +595,83 @@ function App:picker()
     return self:screen(header, body, footer)
 end
 
+function App:askSearch()
+    local dialog
+    local function run()
+        local query = dialog:getInputText():gsub("^%s+", ""):gsub("%s+$", "")
+        if query == "" then return end
+        UIManager:close(dialog)
+        self.search = self.search or Search.open(self.search_path)
+        if not self.search then
+            UIManager:show(InfoMessage:new{ modal = true, text = "Faltan los datos de búsqueda del plugin." })
+            return
+        end
+        self.search_query, self.search_results = query, self.search:find(query, 8)
+        self:go("search")
+    end
+    dialog = InputDialog:new{
+        modal = true, title = "Buscar en la Biblia", input = self.search_query or "",
+        input_hint = "Un tema, una frase o cómo te sientes",
+        buttons = { {
+            { text = "Cancelar", id = "close", callback = function() UIManager:close(dialog) end },
+            { text = "Buscar", is_enter_default = true, callback = run },
+        } },
+    }
+    UIManager:show(dialog)
+    dialog:onShowKeyboard()
+end
+
+-- Text of verses first..last in the reading edition, for result previews.
+function App:passageText(code, chapter, first, last)
+    local chapters = self.corpus:chapters(code, self.state.version)
+    local rows, parts = chapters and chapters[chapter], {}
+    for verse = first, last do
+        local text, start = Corpus.row(rows, verse)
+        if text and start == verse and text ~= "" then parts[#parts + 1] = text end
+    end
+    return table.concat(parts, " ")
+end
+
+function App:searchScreen()
+    local header = self:header("BUSCAR")
+    header[#header + 1] = self:button("«" .. self.search_query .. "»  ✎", self.w,
+        function() self:askSearch() end, { borderless = true, align = "left", padding = 0, size = 18 })
+    header[#header + 1] = spacer(px(10))
+    local body, used, half = Vertical:new{ align = "left" }, 0, px(7)
+    local separator = 2 * half + math.max(1, px(1))
+    local room = self.h - header:getSize().h
+    for i, item in ipairs(self.search_results) do
+        local book = self.corpus.books[item.book]
+        item.text = item.text or self:passageText(book.code, item.chapter, item.first, item.last)
+        local block = Tappable:new{
+            callback = function() self:jumpTo(book.code, item.chapter, item.first) end,
+            Vertical:new{ align = "left",
+                self:label(book.name .. " " .. item.chapter .. ":" .. item.first
+                    .. (item.last > item.first and "–" .. item.last or ""), 18, true),
+                spacer(px(3)),
+                Text:new{
+                    text = textValue(item.text), face = Font:getFace(SERIF, 17), width = self.w,
+                    height = px(64), height_adjust = true, height_overflow_show_ellipsis = true,
+                    fgcolor = Blitbuffer.COLOR_GRAY_3, lang = "es", auto_para_direction = false,
+                },
+            },
+        }
+        local height = block:getSize().h + (i > 1 and separator or 0)
+        if used + height > room then
+            block:free()
+            break
+        end
+        if i > 1 then
+            body[#body + 1] = spacer(half)
+            body[#body + 1] = self:line()
+            body[#body + 1] = spacer(half)
+        end
+        body[#body + 1] = block
+        used = used + height
+    end
+    return self:screen(header, body)
+end
+
 function App:comparisonVersion()
     local current = self.state.version
     if self.compare_version and self.compare_version ~= current then return self.compare_version end
@@ -652,7 +756,8 @@ function App:settingsScreen()
         self:label("En el principio era el Verbo, y el Verbo era con Dios, y el Verbo era Dios.", s.font, false, self.w, SERIF),
         spacer(px(20)), self:label("Toca el nombre del libro o el número del capítulo para ir a otro pasaje. "
             .. "Izquierda para retroceder, derecha para avanzar: desliza o toca el borde. "
-            .. "Toca el número de un versículo para comparar; mantenlo pulsado para marcarlo.",
+            .. "Toca el número de un versículo para comparar; mantenlo pulsado para marcarlo."
+            .. (self.can_search and " Toca la lupa para buscar un tema, una frase o cómo te sientes." or ""),
             16, false, self.w, nil, Blitbuffer.COLOR_GRAY_5),
         spacer(px(16)), self:button("Versículos guardados", self.w, function() self:openMarks() end),
         spacer(px(8)), self:button("Atajo en esquina: " .. (G_reader_settings:isFalse("biblia_corner_shortcut") and "No" or "Sí"), self.w,
@@ -688,6 +793,7 @@ function App:render()
     elseif self.mode == "versions" or self.mode == "compare_versions" then self[1] = self:versionsScreen()
     elseif self.mode == "settings" then self[1] = self:settingsScreen()
     elseif self.mode == "credits" then self[1] = self:creditsScreen()
+    elseif self.mode == "search" then self[1] = self:searchScreen()
     else self[1] = self:picker() end
     UIManager:setDirty(self, "ui", self.dimen)
 end

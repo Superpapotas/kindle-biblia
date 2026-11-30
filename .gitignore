@@ -5,6 +5,7 @@
 !/AGENTS.md
 !/README.md
 !/prepare_plugin_data.py
+!/prepare_search_data.py
 !/tests/
 !/biblia.koplugin/
 
@@ -21,6 +22,7 @@
 !/biblia.koplugin/data/VBL/
 !/biblia.koplugin/data/PDDPT/
 !/biblia.koplugin/data/BES/
+!/biblia.koplugin/data/busqueda/
 
 __pycache__/
 *.epub
