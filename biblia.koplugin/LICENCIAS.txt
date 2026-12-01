@@ -39,7 +39,7 @@ Se conserva la numeración agrupada de las ediciones en las que aparece.
 El formato y la navegación de esta edición se ofrecen bajo CC BY-SA 4.0.
 
 Búsqueda (data/busqueda)
-Modelo de búsqueda P1-v4 entrenado sobre pasajes de la BES y pares de paráfrasis de las ediciones anteriores. Se ofrece bajo CC BY-SA 4.0.
+Modelo de búsqueda P1-v8 ("Soberano", formato BIBP1V04; el motor también admite BIBP1V01–V04) entrenado únicamente sobre pasajes de BES (Dominio público), RV1909 (Dominio público), referencias cruzadas de OpenBible.info (CC BY 4.0) y consultas sintéticas en español. Se ofrece bajo CC BY 4.0 / MIT.
 El índice de palabras se genera con los textos BES y RV1909.
 Referencias cruzadas de OpenBible.info (https://www.openbible.info/labs/cross-references/), basadas en el Treasury of Scripture Knowledge.
 Licencia CC BY 4.0: https://creativecommons.org/licenses/by/4.0/

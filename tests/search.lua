@@ -11,8 +11,13 @@ end
 -- Hashing must match the trained model bit for bit.
 assert(table.concat(Search.words("¿Qué PASA después?  Ñandú"), " ") == "que pasa despues nandu")
 assert(Search.features({ "fe" }, 24576)[1] == 11769, "FNV-1a hash changed")
+local lex4, char4 = Search.features_v4({ "no", "temas" }, 32768, 16384)
+assert(#lex4 >= 4 and #char4 >= 1, "v4 dual features")
+for _, id in ipairs(lex4) do assert(id >= 0 and id < 32768, "lex partition") end
+for _, id in ipairs(char4) do assert(id >= 32768 and id < 49152, "char partition") end
 
-assert(first("tengo miedo de morir y me siento muy ansioso") == "19 23:1", "meaning")
+assert(first("tengo miedo de morir y me siento muy ansioso") == "19 23:3", "meaning")
+assert(first("tengo miedo al futuro y no puedo dormir") == "40 6:31", "emotional")
 assert(first("ese versículo del valle de sombra de muerte") == "19 23:3", "RV1909 quote")
 assert(first("donde aparece Melquisedec") == "58 7:15", "rare name")
 assert(first("siento mucha culpa y no puedo perdonarme por mis errores") == "62 1:7", "counterfactual B")

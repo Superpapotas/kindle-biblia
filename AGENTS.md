@@ -16,7 +16,7 @@ Use LuaJIT for tests and Python 3.10 or later to rebuild the data. No package in
 luajit tests/corpus.lua
 luajit tests/search.lua
 python3 prepare_plugin_data.py /path/to/source-zips biblia.koplugin/data
-python3 prepare_search_data.py /path/to/p1_v4_dualview_5mb.bin /path/to/tsk_graph_top5.npy
+python3 prepare_search_data.py /path/to/p1_v8_soberano_19mb.bin /path/to/tsk_graph_top5.npy
 ```
 
 Get the VPL ZIPs from the sources in `biblia.koplugin/LICENCIAS.txt`. Name them `spaRV1909.zip`, `spaonbv.zip`, `spavbl.zip`, `spapddpt.zip`, and `spabes.zip`. Also get the corresponding `_usfx.zip` files for ONBV, PDDPT, and BES. Regenerate in a separate directory first and review changes before replacing the committed data.
