@@ -26,6 +26,7 @@ El plugin incluye un motor de búsqueda semántica híbrida escrito en **LuaJIT 
   - Situaciones emocionales (`situacion_emocional`): **48.0% R@1**
   - Pares mínimos contrafactuales (`CF-59`): **64.4% Strict Both**, **54.2% R@5**
   - Velocidad medida en LuaJIT 2.1: **~10 ms/consulta** (x86)
+- **Demo web en vivo (navegador, WASM):** [`https://bible-brujula.vercel.app`](https://bible-brujula.vercel.app)
 - **Modelos abiertos, metodología y dataset de entrenamiento (Hugging Face):**
   - Modelos, motor LuaJIT, ablaciones y script de entrenamiento: [`Superpapotas1/brujula-biblia-es`](https://huggingface.co/Superpapotas1/brujula-biblia-es)
   - Corpus limpio (BES + RV1909 Dominio Público), consultas y benchmarks (`515` consultas): [`Superpapotas1/brujula-biblia-es-dataset`](https://huggingface.co/datasets/Superpapotas1/brujula-biblia-es-dataset)
